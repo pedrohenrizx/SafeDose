@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Anticoagulantes — SafeDose</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Custom visual polish */
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(59,130,246,0.95) 0%, rgba(139,92,246,0.92) 50%, rgba(16,185,129,0.9) 100%);
+        }
+        .glass-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(6px);
+        }
+        .floating {
+            transform: translateY(0);
+            transition: transform 0.6s cubic-bezier(.2,.9,.3,1);
+        }
+        .floating:hover { transform: translateY(-8px) }
+        .fade-in { animation: fadeIn 0.9s ease both; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
+        .route { display: none; }
+        .route.active { display: block; }
+        .kbd-grid kbd { margin-right: 6px; }
+        /* small responsive tweaks */
+        @media (min-width: 768px) {
+            .hero-graphic { transform: translateY(-10px) scale(1.02); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-base-100 to-base-200 min-h-screen text-base-content antialiased">
+
+    <!-- NAV -->
+    <header class="sticky top-0 z-50">
+        <nav class="navbar glass-card px-4 md:px-8 lg:px-12 shadow-md">
+            <div class="flex-1">
+                <a href="#home" class="flex items-center gap-3">
+                    <div class="bg-gradient-to-r from-accent to-primary rounded-full p-2 text-white shadow-lg">
+                        <i class="fa-solid fa-heart-pulse fa-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold leading-none">SafeDose</h1>
+                        <p class="text-xs -mt-1 opacity-80">Calculadora Anticoagulantes • 100% Gratuito</p>
+                    </div>
+                </a>
+            </div>
+            <div class="flex-none">
+                <ul class="menu menu-horizontal p-0 hidden md:flex mr-4">
+                    <li><a href="#home" class="hover:text-primary"><i class="fa-solid fa-house-chimney mr-2"></i>Home</a></li>
+                    <li><a href="#features" class="hover:text-primary"><i class="fa-solid fa-list-check mr-2"></i>Recursos</a></li>
+                    <li><a href="#calculator" class="hover:text-primary"><i class="fa-solid fa-calculator mr-2"></i>Calculadora</a></li>
+                    <li><a href="#simulator" class="hover:text-primary"><i class="fa-solid fa-flask-vial mr-2"></i>Simulador</a></li>
+                    <li><a href="#profile" class="hover:text-primary" id="nav-profile-link"><i class="fa-solid fa-user mr-2"></i>Perfil</a></li>
+                </ul>
+                <div class="hidden md:flex items-center gap-2">
+                    <button id="btn-login" class="btn btn-outline btn-primary btn-sm">Entrar</button>
+                    <button id="btn-signup" class="btn btn-primary btn-sm">Cadastrar</button>
+                </div>
+
+                <!-- mobile menu -->
+                <div class="dropdown dropdown-end md:hidden">
+                    <label tabindex="0" class="btn btn-ghost btn-circle">
+                        <i class="fa-solid fa-bars"></i>
+                    </label>
+                    <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Recursos</a></li>
+                        <li><a href="#calculator">Calculadora</a></li>
+                        <li><a href="#simulator">Simulador</a></li>
+                        <li><a href="#profile">Perfil</a></li>
+                        <li class="mt-2"><a id="mobile-login" class="btn btn-outline btn-primary btn-sm">Entrar</a></li>
+                        <li><a id="mobile-signup" class="btn btn-primary btn-sm">Cadastrar</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-8 py-8">
+
+        <!-- HOME / HERO -->
+        <section id="home" class="route active">
+            <div class="hero-gradient rounded-2xl p-6 md:p-12 lg:p-16 text-white overflow-hidden relative">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div class="badge badge-accent mb-4 text-sm">100% GRATUITO • Uso Profissional</div>
+                        <h2 class="text-4xl md:text-6xl font-bold leading-tight drop-shadow-lg">Calculadora Interativa de Doses de Anticoagulantes</h2>
+                        <p class="mt-4 text-md md:text-lg opacity-90 max-w-xl">Ferramenta para auxiliar profissionais de saúde no cálculo e simulação de doses de varfarina e rivaroxabana, com monitoramento de INR, simulações e relatórios imprimíveis.</p>
+
+                        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                            <a href="#calculator" class="btn btn-primary btn-lg shadow-lg transform transition-all hover:scale-105">
+                                <i class="fa-solid fa-calculator mr-3"></i> Usar Calculadora
+                            </a>
+                            <a href="#simulator" class="btn btn-secondary btn-lg shadow-lg transform transition-all hover:scale-105">
+                                <i class="fa-solid fa-vials mr-3"></i> Abrir Simulador
+                            </a>
+                        </div>
+
+                        <div class="mt-6 grid grid-cols-3 gap-3">
+                            <div class="stat bg-white/10 p-3 rounded-lg">
+                                <div class="stat-title text-xs opacity-80">Tempo Médio</div>
+                                <div class="stat-value text-lg">2-5 min</div>
+                            </div>
+                            <div class="stat bg-white/10 p-3 rounded-lg">
+                                <div class="stat-title text-xs opacity-80">Guidelines</div>
+                                <div class="stat-value text-lg">Atualizadas</div>
+                            </div>
+                            <div class="stat bg-white/10 p-3 rounded-lg">
+                                <div class="stat-title text-xs opacity-80">Segurança</div>
+                                <div class="stat-value text-lg">Checks</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="card glass-card shadow-2xl p-6 rounded-xl hero-graphic floating">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">Resumo Rápido</h3>
+                                    <p class="text-sm opacity-80">Acesse cálculos, simulações e relatórios — sem custos.</p>
+                                </div>
+                                <div class="avatar">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="divider my-4"></div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3 rounded-lg bg-white/5">
+                                    <div class="text-xs opacity-80">Rivaroxabana</div>
+                                    <div class="text-lg font-semibold">20 mg / 15 mg</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-white/5">
+                                    <div class="text-xs opacity-80">Varfarina</div>
+                                    <div class="text-lg font-semibold">Dose inicial individualizada</div>
+                                </div>
+                                <div class="col-span-2 mt-2">
+                                    <div class="text-xs opacity-80">Relatório</div>
+                                    <div class="text-lg font-semibold">Exportável / Imprimível</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex gap-2">
+                                <button id="hero-cta-login" class="btn btn-accent btn-sm"><i class="fa-solid fa-right-to-bracket mr-2"></i>Entrar para usar</button>
+                                <button onclick="navigateTo('#features')" class="btn btn-ghost btn-sm text-white">Ver Recursos</button>
+                            </div>
+                        </div>
+
+                        <div class="absolute -right-8 -bottom-8 opacity-20">
+                            <svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="110" cy="110" r="110" fill="url(#g)"/>
+                                <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0ea5a4"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section id="features" class="route mt-8 fade-in">
+            <h3 class="text-2xl md:text-3xl font-bold mb-4">Recursos Principais</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card glass-card p-6 rounded-xl transform transition-all hover:scale-105 floating">
+                    <div class="flex items-start gap-4">
+                        <div class="text-primary text-3xl"><i class="fa-solid fa-calculator"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Calculadora Clínica</h4>
+                            <p class="text-sm opacity-80 mt-2">Cálculo automático de doses iniciais e ajustes baseados em parâmetros do paciente.</p>
+                            <div class="mt-3"><span class="badge badge-primary">INR • Peso • Função renal</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card p-6 rounded-xl transform transition-all hover:scale-105 floating">
+                    <div class="flex items-start gap-4">
+                        <div class="text-secondary text-3xl"><i class="fa-solid fa-flask-vial"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Simulador de Cenários</h4>
+                            <p class="text-sm opacity-80 mt-2">Teste alterações de dieta, interações medicamentosa e ajuste de dose em tempo real.</p>
+                            <div class="mt-3"><span class="badge badge-secondary">Interativo</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card p-6 rounded-xl transform transition-all hover:scale-105 floating">
+                    <div class="flex items-start gap-4">
+                        <div class="text-accent text-3xl"><i class="fa-solid fa-file-lines"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Relatórios & Export</h4>
+                            <p class="text-sm opacity-80 mt-2">Gere relatórios detalhados para prontuários, impressão ou envio por e‑mail.</p>
+                            <div class="mt-3"><span class="badge badge-accent">PDF • Texto</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card p-6 rounded-xl transform transition-all hover:scale-105 floating">
+                    <div class="flex items-start gap-4">
+                        <div class="text-success text-3xl"><i class="fa-solid fa-shield-check"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Checks de Segurança</h4>
+                            <p class="text-sm opacity-80 mt-2">Alertas para função renal, interações e limites de dose.</p>
+                            <div class="mt-3"><span class="badge badge-success">Validações</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card p-6 rounded-xl transform transition-all hover:scale-105 floating">
+                    <div class="flex items-start gap-4">
+                        <div class="text-primary text-3xl"><i class="fa-solid fa-users-medical"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Perfil Profissional</h4>
+                            <p class="text-sm opacity-80 mt-2">Área de perfil para salvar pacientes, histórico e preferências.</p>
+                            <div class="mt-3"><span class="badge badge-primary">Privado</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card p-6 rounded-xl transform transition-all hover:scale-105 floating">
+                    <div class="flex items-start gap-4">
+                        <div class="text-secondary text-3xl"><i class="fa-solid fa-cogs"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Atualizações Clínicas</h4>
+                            <p class="text-sm opacity-80 mt-2">Integração contínua com diretrizes e notas de atualização.</p>
+                            <div class="mt-3"><span class="badge badge-secondary">Atualizável</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CALCULATOR -->
+        <section id="calculator" class="route mt-10 fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="card bg-base-100 shadow-2xl p-6 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold">Calculadora Anticoagulantes</h3>
+                            <div class="text-sm opacity-70">Acesso restrito a usuários autenticados</div>
+                        </div>
+
+                        <div id="auth-lock-overlay" class="mt-4 p-4 rounded-lg border border-dashed border-secondary bg-white/10 text-center hidden">
+                            <p class="mb-3">Você precisa estar logado para usar a calculadora.</p>
+                            <div class="flex justify-center gap-3">
+                                <button id="overlay-login" class="btn btn-primary btn-sm">Entrar</button>
+                                <button id="overlay-signup" class="btn btn-outline btn-sm">Cadastrar</button>
+                            </div>
+                        </div>
+
+                        <form id="calc-form" class="mt-4 space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text">Peso (kg)</span></label>
+                                    <input id="weight" type="number" min="1" step="0.1" class="input input-bordered input-primary w-full" placeholder="Ex: 70" required>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text">Idade (anos)</span></label>
+                                    <input id="age" type="number" min="0" step="1" class="input input-bordered input-primary w-full" placeholder="Ex: 65" required>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text">Função renal (CrCl mL/min)</span></label>
+                                    <input id="crcl" type="number" min="1" step="0.1" class="input input-bordered input-primary w-full" placeholder="Ex: 75" required>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text">INR atual (se aplicável)</span></label>
+                                    <input id="inr" type="number" min="0.5" step="0.1" class="input input-bordered input-primary w-full" placeholder="Ex: 2.3">
+                                </div>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label"><span class="label-text">Interações / Observações</span></label>
+                                <textarea id="notes" class="textarea textarea-bordered textarea-primary w-full" rows="3" placeholder="Ex: uso de amiodarona, dieta com vitamina K variável"></textarea>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label"><span class="label-text">Selecione objetivo de INR</span></label>
+                                <select id="target_inr" class="select select-bordered select-primary w-full">
+                                    <option value="2.0-3.0">2.0 - 3.0 (Default)</option>
+                                    <option value="2.5-3.5">2.5 - 3.5 (Valvulares ou indicações específicas)</option>
+                                </select>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 items-center">
+                                <kbd class="kbd kbd-primary">Enter</kbd>
+                                <button id="btn-calc" type="button" class="btn btn-primary btn-lg"><i class="fa-solid fa-play mr-2"></i>Calcular Dose</button>
+                                <button id="btn-clear" type="button" class="btn btn-ghost">Limpar</button>
+                                <div class="ml-auto text-sm opacity-70">Resultados em tempo real</div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- RESULTS CARD -->
+                    <div class="card bg-base-100 shadow-2xl p-6 rounded-xl mt-6">
+                        <h4 class="text-lg font-bold">Resultado e Sugestões</h4>
+                        <div id="results" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="card bg-white/5 p-4 rounded-lg">
+                                <div class="text-xs opacity-70">Rivaroxabana</div>
+                                <div id="rivaroxaban_result" class="text-xl font-semibold mt-2">—</div>
+                                <div id="riva_note" class="mt-2 text-sm opacity-80"></div>
+                            </div>
+
+                            <div class="card bg-white/5 p-4 rounded-lg">
+                                <div class="text-xs opacity-70">Varfarina</div>
+                                <div id="warfarin_result" class="text-xl font-semibold mt-2">—</div>
+                                <div id="warf_note" class="mt-2 text-sm opacity-80"></div>
+                            </div>
+
+                            <div class="col-span-1 md:col-span-2 card bg-white/5 p-4 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs opacity-70">Plano de Monitoramento</div>
+                                        <div id="monitor_plan" class="text-sm mt-1 opacity-90"></div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button id="btn-export" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-export mr-2"></i>Exportar Relatório</button>
+                                        <button id="btn-print" class="btn btn-primary btn-sm"><i class="fa-solid fa-print mr-2"></i>Imprimir</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SIDEBAR -->
+                <aside class="col-span-1">
+                    <div class="card bg-base-100 shadow-2xl p-4 rounded-xl sticky top-28">
+                        <h4 class="font-bold">Controles Rápidos</h4>
+                        <div class="mt-3 grid grid-cols-3 gap-2">
+                            <button class="btn btn-primary btn-square" onclick="quickFill(70)"><i class="fa-solid fa-user"></i></button>
+                            <button class="btn btn-secondary btn-square" onclick="quickFill(80)"><i class="fa-solid fa-weight-scale"></i></button>
+                            <button class="btn btn-accent btn-square" onclick="quickFill(60)"><i class="fa-solid fa-heart"></i></button>
+                        </div>
+
+                        <div class="divider my-4"></div>
+
+                        <h5 class="text-sm font-semibold mb-2">Sugestões Rápidas</h5>
+                        <ul class="text-sm opacity-85">
+                            <li class="mb-2"><i class="fa-solid fa-check text-success mr-2"></i>Valide função renal antes de rivaroxabana</li>
+                            <li class="mb-2"><i class="fa-solid fa-check text-success mr-2"></i>Monitorar INR para ajustes de varfarina</li>
+                            <li class="mb-2"><i class="fa-solid fa-check text-success mr-2"></i>Considere interações medicamentosas</li>
+                        </ul>
+
+                        <div class="divider my-4"></div>
+
+                        <div>
+                            <h6 class="text-xs opacity-80">Atalho teclado</h6>
+                            <div class="mt-2 kbd-grid">
+                                <kbd class="kbd kbd-primary">Enter</kbd> calcular
+                                <kbd class="kbd">C</kbd> limpar
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card bg-base-100 shadow-2xl p-4 rounded-xl mt-4">
+                        <h5 class="font-semibold">Estatísticas Rápidas</h5>
+                        <div class="stats stats-vertical lg:stats-horizontal shadow mt-3">
+                            <div class="stat">
+                                <div class="stat-title">Cálculos Hoje</div>
+                                <div id="stat-calc-count" class="stat-value">0</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-title">Usuários Ativos</div>
+                                <div id="stat-users" class="stat-value">1</div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SIMULATOR -->
+        <section id="simulator" class="route mt-10 fade-in">
+            <div class="card bg-base-100 shadow-2xl p-6 rounded-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold">Simulador de Cenários</h3>
+                    <div class="text-sm opacity-70">Teste alterações e veja impacto nas doses</div>
+                </div>
+
+                <div id="sim-auth-lock" class="mt-4 p-4 rounded-lg border border-dashed border-secondary bg-white/10 text-center hidden">
+                    <p class="mb-3">Você precisa estar logado para usar o simulador.</p>
+                    <div class="flex justify-center gap-3">
+                        <button id="sim-overlay-login" class="btn btn-primary btn-sm">Entrar</button>
+                        <button id="sim-overlay-signup" class="btn btn-outline btn-sm">Cadastrar</button>
+                    </div>
+                </div>
+
+                <div id="simulator-area" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="col-span-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="card p-4">
+                                <h4 class="font-semibold">Cenário</h4>
+                                <label class="label mt-2"><span class="label-text">Pacote de interferência</span></label>
+                                <select id="sim_interaction" class="select select-bordered select-primary w-full">
+                                    <option value="none">Nenhuma</option>
+                                    <option value="amiodarone">Amiodarona (potencializa varfarina)</option>
+                                    <option value="antibiotics">Antibióticos (altera flora)</option>
+                                    <option value="diet-high-vitK">Dieta rica em Vitamina K</option>
+                                </select>
+
+                                <label class="label mt-3"><span class="label-text">Alterar função renal (%)</span></label>
+                                <input id="sim_renal" type="range" min="-80" max="20" value="0" class="range range-primary" />
+                                <div class="flex justify-between text-xs mt-1"><span>-80%</span><span>0%</span><span>+20%</span></div>
+                            </div>
+
+                            <div class="card p-4">
+                                <h4 class="font-semibold">Parâmetros</h4>
+                                <label class="label mt-2"><span class="label-text">Peso (kg)</span></label>
+                                <input id="sim_weight" type="number" min="1" step="0.1" class="input input-bordered input-primary w-full" value="70">
+
+                                <label class="label mt-3"><span class="label-text">INR base</span></label>
+                                <input id="sim_inr" type="number" step="0.1" class="input input-bordered input-primary w-full" value="2.5">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="flex gap-3">
+                                <button id="btn-simulate" class="btn btn-secondary"><i class="fa-solid fa-play mr-2"></i>Simular</button>
+                                <button id="btn-reset-sim" class="btn btn-ghost">Resetar</button>
+                                <div class="ml-auto text-sm opacity-70">Resultados dinâmicos</div>
+                            </div>
+
+                            <div class="card p-4 mt-4">
+                                <h5 class="font-semibold">Resultados da Simulação</h5>
+                                <div id="sim_result" class="mt-3 text-sm">
+                                    <p class="opacity-80">Nenhuma simulação executada.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside>
+                        <div class="card p-4">
+                            <h5 class="font-semibold">Cuidado Clínico</h5>
+                            <p class="text-sm opacity-80 mt-2">Use o simulador para avaliar efeitos relativos de mudanças. Sempre confirmar com monitoramento e julgamento clínico.</p>
+                            <div class="divider my-4"></div>
+                            <div class="text-sm">
+                                <strong>Exportar cenário</strong>
+                                <div class="mt-3">
+                                    <button id="btn-export-sim" class="btn btn-primary btn-block">Exportar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFILE / AUTH PAGES -->
+        <section id="login" class="route mt-10 fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="card bg-base-100 shadow-2xl p-6 rounded-xl">
+                        <h3 class="text-xl font-bold">Entrar</h3>
+                        <form id="form-login" class="mt-4 space-y-4">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text">E-mail</span></label>
+                                <input id="login-email" type="email" class="input input-bordered input-primary w-full" required>
+                            </div>
+                            <div class="form-control">
+                                <label class="label"><span class="label-text">Senha</span></label>
+                                <input id="login-password" type="password" class="input input-bordered input-primary w-full" required>
+                            </div>
+                            <div class="flex gap-3 items-center">
+                                <button type="submit" class="btn btn-primary">Entrar</button>
+                                <a href="#signup" class="btn btn-ghost">Criar conta</a>
+                            </div>
+                            <div id="login-msg" class="text-sm text-error hidden mt-2"></div>
+                        </form>
+                    </div>
+                </div>
+                <aside>
+                    <div class="card p-4 shadow-2xl">
+                        <h5 class="font-semibold">Porquê criar conta?</h5>
+                        <p class="text-sm opacity-80 mt-2">Salvar histórico de pacientes, gerar relatórios e acessar simulador. Gratuito.</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="signup" class="route mt-10 fade-in">
+            <div class="card bg-base-100 shadow-2xl p-6 rounded-xl max-w-xl mx-auto">
+                <h3 class="text-xl font-bold">Criar Conta</h3>
+                <form id="form-signup" class="mt-4 space-y-4">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text">Nome completo</span></label>
+                        <input id="signup-name" type="text" class="input input-bordered input-primary w-full" required>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text">E-mail</span></label>
+                        <input id="signup-email" type="email" class="input input-bordered input-primary w-full" required>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text">Senha</span></label>
+                        <input id="signup-password" type="password" class="input input-bordered input-primary w-full" required>
+                    </div>
+                    <div class="flex gap-3 items-center">
+                        <button type="submit" class="btn btn-primary">Criar</button>
+                        <a href="#login" class="btn btn-ghost">Já tenho conta</a>
+                    </div>
+                    <div id="signup-msg" class="text-sm text-success hidden mt-2"></div>
+                </form>
+            </div>
+        </section>
+
+        <section id="profile" class="route mt-10 fade-in">
+            <div class="card bg-base-100 shadow-2xl p-6 rounded-xl max-w-4xl mx-auto">
+                <div class="flex items-center gap-4">
+                    <div class="avatar">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white text-xl" id="profile-avatar">
+                            <i class="fa-solid fa-user-md"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 id="profile-name" class="text-2xl font-bold">Usuário</h4>
+                        <p id="profile-email" class="text-sm opacity-70">email@exemplo.com</p>
+                    </div>
+                    <div class="ml-auto">
+                        <button id="btn-logout" class="btn btn-error">Sair</button>
+                    </div>
+                </div>
+
+                <div class="divider my-4"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="card p-4">
+                        <div class="text-xs opacity-80">Contas vinculadas</div>
+                        <div class="text-lg font-semibold mt-2" id="profile-linked">Nenhuma</div>
+                    </div>
+
+                    <div class="card p-4">
+                        <div class="text-xs opacity-80">Relatórios Salvos</div>
+                        <div class="text-lg font-semibold mt-2" id="profile-reports">0</div>
+                    </div>
+
+                    <div class="card p-4">
+                        <div class="text-xs opacity-80">Preferências</div>
+                        <div class="mt-2">
+                            <label class="cursor-pointer flex items-center gap-2">
+                                <input id="pref-notify" type="checkbox" class="checkbox checkbox-primary" />
+                                <span class="text-sm">Receber notificações de atualização</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gradient-to-r from-primary to-secondary text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <h5 class="font-bold text-lg">SafeDose</h5>
+                <p class="text-sm opacity-90 mt-2">Ferramenta gratuita para cálculos e simulações de anticoagulação.</p>
+            </div>
+
+            <div>
+                <h6 class="font-semibold">Links</h6>
+                <ul class="mt-3">
+                    <li><a href="#home" class="opacity-90 hover:text-base-100">Home</a></li>
+                    <li><a href="#calculator" class="opacity-90 hover:text-base-100">Calculadora</a></li>
+                    <li><a href="#simulator" class="opacity-90 hover:text-base-100">Simulador</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h6 class="font-semibold">Siga-nos</h6>
+                <div class="mt-3 flex gap-3">
+                    <a class="btn btn-circle btn-ghost text-white" href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a class="btn btn-circle btn-ghost text-white" href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a class="btn btn-circle btn-ghost text-white" href="#"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center py-4 bg-black/10">
+            <p class="text-sm opacity-90">© <span id="year"></span> SafeDose — Todos os direitos reservados • 100% Gratuito</p>
+        </div>
+    </footer>
+
+    <!-- JS -->
+    <script>
+        // Basic SPA hash routing
+        const routes = Array.from(document.querySelectorAll('.route'));
+        function showRoute(hash) {
+            const id = (hash && hash.startsWith('#')) ? hash.substring(1) : 'home';
+            routes.forEach(r => r.classList.remove('active'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active');
+            // update nav state
+            document.querySelectorAll('a[href^="#"]').forEach(a => a.classList.remove('active-link'));
+            const link = document.querySelector('a[href="#' + id + '"]');
+            if (link) link.classList.add('active-link');
+            checkAuthLocks();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        window.addEventListener('hashchange', () => showRoute(location.hash));
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            // attach nav buttons
+            document.getElementById('btn-login').addEventListener('click', () => navigateTo('#login'));
+            document.getElementById('btn-signup').addEventListener('click', () => navigateTo('#signup'));
+            document.getElementById('mobile-login').addEventListener('click', () => navigateTo('#login'));
+            document.getElementById('mobile-signup').addEventListener('click', () => navigateTo('#signup'));
+            document.getElementById('hero-cta-login').addEventListener('click', () => navigateTo('#login'));
+            document.getElementById('overlay-login').addEventListener('click', () => navigateTo('#login'));
+            document.getElementById('overlay-signup').addEventListener('click', () => navigateTo('#signup'));
+            document.getElementById('sim-overlay-login').addEventListener('click', () => navigateTo('#login'));
+            document.getElementById('sim-overlay-signup').addEventListener('click', () => navigateTo('#signup'));
+            // forms
+            setupAuth();
+            setupCalculator();
+            setupSimulator();
+            showRoute(location.hash || '#home');
+        });
+
+        function navigateTo(hash) { location.hash = hash; }
+
+        // Simple Auth (localStorage)
+        function setupAuth() {
+            const users = JSON.parse(localStorage.getItem('sd_users') || '[]');
+            const current = JSON.parse(localStorage.getItem('sd_user') || 'null');
+            updateProfileUI();
+
+            // Signup
+            document.getElementById('form-signup').addEventListener('submit', e => {
+                e.preventDefault();
+                const name = document.getElementById('signup-name').value.trim();
+                const email = document.getElementById('signup-email').value.trim().toLowerCase();
+                const pass = document.getElementById('signup-password').value;
+                const msg = document.getElementById('signup-msg');
+                const exists = users.find(u => u.email === email);
+                if (exists) {
+                    msg.classList.remove('hidden'); msg.classList.remove('text-success'); msg.classList.add('text-error');
+                    msg.textContent = 'E-mail já cadastrado.';
+                    return;
+                }
+                const newUser = { id: Date.now(), name, email, pass, reports: [] };
+                users.push(newUser);
+                localStorage.setItem('sd_users', JSON.stringify(users));
+                localStorage.setItem('sd_user', JSON.stringify({ id: newUser.id, name: newUser.name, email: newUser.email }));
+                msg.classList.remove('hidden'); msg.classList.remove('text-error'); msg.classList.add('text-success');
+                msg.textContent = 'Conta criada. Você foi logado.';
+                updateProfileUI();
+                navigateTo('#profile');
+            });
+
+            // Login
+            document.getElementById('form-login').addEventListener('submit', e => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value.trim().toLowerCase();
+                const pass = document.getElementById('login-password').value;
+                const msg = document.getElementById('login-msg');
+                const found = users.find(u => u.email === email && u.pass === pass);
+                if (!found) {
+                    msg.classList.remove('hidden'); msg.textContent = 'Credenciais inválidas.';
+                    return;
+                }
+                localStorage.setItem('sd_user', JSON.stringify({ id: found.id, name: found.name, email: found.email }));
+                msg.classList.add('hidden');
+                updateProfileUI();
+                navigateTo('#profile');
+            });
+
+            // Logout
+            document.getElementById('btn-logout').addEventListener('click', () => {
+                localStorage.removeItem('sd_user');
+                updateProfileUI();
+                navigateTo('#home');
+            });
+
+            function updateProfileUI() {
+                const cur = JSON.parse(localStorage.getItem('sd_user') || 'null');
+                const usersList = JSON.parse(localStorage.getItem('sd_users') || '[]');
+                const count = usersList.length || 0;
+                document.getElementById('stat-users').textContent = Math.max(1, count);
+                if (cur) {
+                    document.getElementById('profile-name').textContent = cur.name;
+                    document.getElementById('profile-email').textContent = cur.email;
+                    document.getElementById('profile-avatar').innerHTML = cur.name.split(' ').map(s => s[0]).slice(0,2).join('');
+                    document.getElementById('profile-linked').textContent = 'N/A';
+                    document.getElementById('profile-reports').textContent = (usersList.find(u=>u.id===cur.id)?.reports?.length) || 0;
+                    document.getElementById('nav-profile-link').href = '#profile';
+                    document.getElementById('btn-login').classList.add('hidden');
+                    document.getElementById('btn-signup').classList.add('hidden');
+                    document.getElementById('btn-logout').classList.remove('hidden');
+                } else {
+                    document.getElementById('profile-name').textContent = 'Visitante';
+                    document.getElementById('profile-email').textContent = 'Você não está logado';
+                    document.getElementById('profile-avatar').innerHTML = '<i class="fa-solid fa-user-md"></i>';
+                    document.getElementById('profile-linked').textContent = '—';
+                    document.getElementById('profile-reports').textContent = '0';
+                    document.getElementById('btn-login').classList.remove('hidden');
+                    document.getElementById('btn-signup').classList.remove('hidden');
+                    document.getElementById('btn-logout').classList.add('hidden');
+                }
+                checkAuthLocks();
+            }
+        }
+
+        function isAuthenticated() {
+            return !!JSON.parse(localStorage.getItem('sd_user') || 'null');
+        }
+
+        function checkAuthLocks() {
+            // calculator and simulator locks
+            const calcForm = document.getElementById('calc-form');
+            const calcOverlay = document.getElementById('auth-lock-overlay');
+            const simArea = document.getElementById('simulator-area');
+            const simOverlay = document.getElementById('sim-auth-lock');
+            const loginNeeded = !isAuthenticated();
+            if (loginNeeded) {
+                calcForm.classList.add('opacity-50', 'pointer-events-none');
+                calcOverlay.classList.remove('hidden');
+                simArea.classList.add('opacity-30', 'pointer-events-none');
+                simOverlay.classList.remove('hidden');
+            } else {
+                calcForm.classList.remove('opacity-50', 'pointer-events-none');
+                calcOverlay.classList.add('hidden');
+                simArea.classList.remove('opacity-30', 'pointer-events-none');
+                simOverlay.classList.add('hidden');
+            }
+        }
+
+        // Calculator logic
+        function setupCalculator() {
+            const btnCalc = document.getElementById('btn-calc');
+            const btnClear = document.getElementById('btn-clear');
+            const weight = document.getElementById('weight');
+            const age = document.getElementById('age');
+            const crcl = document.getElementById('crcl');
+            const inr = document.getElementById('inr');
+            const notes = document.getElementById('notes');
+            const target = document.getElementById('target_inr');
+
+            btnCalc.addEventListener('click', () => {
+                if (!isAuthenticated()) { navigateTo('#login'); return; }
+                const w = parseFloat(weight.value); const a = parseInt(age.value); const c = parseFloat(crcl.value);
+                const inv = parseFloat(inr.value) || null;
+                if (!w || !a || !c) { alert('Preencha peso, idade e função renal.'); return; }
+
+                // Simple clinical-like algorithm (for demo only)
+                // Rivaroxaban: 20 mg daily if CrCl >= 50, 15 mg if 15-49, avoid <15
+                let rivaDose = 'Indeterminado';
+                let rivaNote = '';
+                if (c >= 50) { rivaDose = '20 mg uma vez ao dia'; rivaNote = 'Dose padrão para função renal adequada.'; }
+                else if (c >= 15) { rivaDose = '15 mg uma vez ao dia'; rivaNote = 'Ajuste por redução de clearance.'; }
+                else { rivaDose = 'Uso não recomendado (CrCl <15 mL/min)'; rivaNote = 'Avaliar alternativa e consultar especialista.'; }
+
+                // Warfarin initial dose estimation:
+                // Start 5 mg/day standard; adjust: if age >75 or low weight (<50) start 2.5-5; interactions increase sensitivity
+                let warfDose = '';
+                let warfNote = '';
+                let base = 5;
+                if (a >= 75 || w < 50) base = 3;
+                // interactions from notes
+                const n = notes.value.toLowerCase();
+                if (n.includes('amiodarone') || n.includes('antibiotic') || n.includes('azole')) {
+                    base = Math.max(2, Math.round(base * 0.6));
+                    warfNote = 'Interação suspeita detectada: reduzir dose inicial.';
+                } else {
+                    warfNote = 'Dose inicial estimada. Ajustar conforme INR.';
+                }
+                warfDose = base + ' mg por dia (dose inicial estimada)';
+
+                // Monitoring plan
+                let monitor = '';
+                if (inv) {
+                    monitor = `INR atual ${inv.toFixed(1)}. Ajuste conforme variação - repetir INR em 3-7 dias após ajuste. Objetivo: ${target.value}`;
+                } else {
+                    monitor = `Realizar INR baseline; repetir em 2-3 dias após início/ajuste até estabilidade. Objetivo: ${target.value}`;
+                }
+
+                // increment stats
+                const cnt = parseInt(localStorage.getItem('sd_calc_count')||'0') + 1;
+                localStorage.setItem('sd_calc_count', cnt);
+                document.getElementById('stat-calc-count').textContent = cnt;
+
+                // populate results
+                document.getElementById('rivaroxaban_result').textContent = rivaDose;
+                document.getElementById('riva_note').textContent = rivaNote;
+                document.getElementById('warfarin_result').textContent = warfDose;
+                document.getElementById('warf_note').textContent = warfNote;
+                document.getElementById('monitor_plan').textContent = monitor;
+
+                // save report to user's saved reports
+                const current = JSON.parse(localStorage.getItem('sd_user') || 'null');
+                if (current) {
+                    const users = JSON.parse(localStorage.getItem('sd_users') || '[]');
+                    const uIndex = users.findIndex(u => u.id === current.id);
+                    if (uIndex !== -1) {
+                        const report = {
+                            id: Date.now(),
+                            date: new Date().toISOString(),
+                            weight: w, age: a, crcl: c, inr: inv,
+                            rivaroxaban: rivaDose, warfarin: warfDose,
+                            notes: notes.value, target: target.value
+                        };
+                        users[uIndex].reports = users[uIndex].reports || [];
+                        users[uIndex].reports.push(report);
+                        localStorage.setItem('sd_users', JSON.stringify(users));
+                        document.getElementById('profile-reports').textContent = users[uIndex].reports.length;
+                    }
+                }
+            });
+
+            btnClear.addEventListener('click', () => {
+                weight.value = ''; age.value = ''; crcl.value = ''; inr.value = ''; notes.value = '';
+                document.getElementById('rivaroxaban_result').textContent = '—';
+                document.getElementById('warfarin_result').textContent = '—';
+                document.getElementById('riva_note').textContent = '';
+                document.getElementById('warf_note').textContent = '';
+                document.getElementById('monitor_plan').textContent = '';
+            });
+
+            // quick fill buttons
+            window.quickFill = (wt) => {
+                document.getElementById('weight').value = wt;
+            };
+
+            // export / print
+            document.getElementById('btn-print').addEventListener('click', () => {
+                const content = generateReportText();
+                const w = window.open('', '_blank');
+                w.document.write('<pre>' + content + '</pre>');
+                w.print();
+            });
+
+            document.getElementById('btn-export').addEventListener('click', () => {
+                const content = generateReportText();
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'safedose-report.txt'; a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            function generateReportText() {
+                const cur = JSON.parse(localStorage.getItem('sd_user') || 'null') || { name: 'Anônimo' };
+                const time = new Date().toLocaleString();
+                return [
+                    'SafeDose — Relatório de Cálculo',
+                    'Usuário: ' + cur.name,
+                    'Data: ' + time,
+                    '---------------------------',
+                    'Peso (kg): ' + (weight.value || '-'),
+                    'Idade: ' + (age.value || '-'),
+                    'CrCl (mL/min): ' + (crcl.value || '-'),
+                    'INR atual: ' + (inr.value || '-'),
+                    'Notas: ' + (notes.value || '-'),
+                    '---------------------------',
+                    'Rivaroxabana: ' + document.getElementById('rivaroxaban_result').textContent,
+                    'Observação: ' + document.getElementById('riva_note').textContent,
+                    'Varfarina: ' + document.getElementById('warfarin_result').textContent,
+                    'Observação: ' + document.getElementById('warf_note').textContent,
+                    'Plano de monitoramento: ' + document.getElementById('monitor_plan').textContent,
+                    '---------------------------',
+                    'Relatório gerado por SafeDose (ferramenta de auxílio, não substitui julgamento clínico).'
+                ].join('\\n');
+            }
+        }
+
+        // Simulator logic
+        function setupSimulator() {
+            const btnSim = document.getElementById('btn-simulate');
+            const btnReset = document.getElementById('btn-reset-sim');
+            const simResult = document.getElementById('sim_result');
+
+            btnSim.addEventListener('click', () => {
+                if (!isAuthenticated()) { navigateTo('#login'); return; }
+                const interaction = document.getElementById('sim_interaction').value;
+                const renalAdj = parseInt(document.getElementById('sim_renal').value);
+                const w = parseFloat(document.getElementById('sim_weight').value) || 70;
+                const inr0 = parseFloat(document.getElementById('sim_inr').value) || 2.5;
+
+                // Build narrative result
+                let text = [];
+                text.push('<strong>Resumo</strong>');
+                text.push(`Peso: ${w} kg — INR base: ${inr0.toFixed(1)}`);
+                // effect on warfarin sensitivity
+                let warfEffect = 0;
+                if (interaction === 'amiodarone') { warfEffect += 25; text.push('Amiodarona: aumenta sensibilidade à varfarina (~+25%).'); }
+                if (interaction === 'antibiotics') { warfEffect += 15; text.push('Antibióticos: possível aumento de INR devido à alteração da flora.'); }
+                if (interaction === 'diet-high-vitK') { warfEffect -= 30; text.push('Dieta rica em vitamina K: reduz efeito da varfarina (~-30%).'); }
+
+                // renal effect on rivaroxaban
+                const rivEffectPercent = -renalAdj; // the slider is % decline/increase
+                if (renalAdj < 0) {
+                    text.push(`Função renal reduzida (${renalAdj}%). Isso reduzirá clearance de rivaroxabana e pode requerer redução de dose.`);
+                } else if (renalAdj > 0) {
+                    text.push(`Melhora da função renal (${renalAdj}%). Pode permitir dose padrão para rivaroxabana.`);
+                }
+
+                // simulate INR shift (very simplified)
+                let inrPred = inr0 * (1 + (warfEffect / 100));
+                if (interaction === 'diet-high-vitK') inrPred = inr0 * 0.8;
+                inrPred = Math.max(0.5, Math.min(5.5, inrPred));
+
+                text.push(`<strong>INR estimado após cenário:</strong> ${inrPred.toFixed(2)}`);
+                text.push(`<strong>Recomendação:</strong> Revisar dose de varfarina com ajustes graduais e monitorar INR em 2-7 dias.`);
+                text.push(`<strong>Rivaroxabana:</strong> Avaliar dose com base no CrCl — redução possível se declínio renal significativo.`);
+
+                simResult.innerHTML = '<div class="prose max-w-none">' + text.map(t => '<p>' + t + '</p>').join('') + '</div>';
+            });
+
+            btnReset.addEventListener('click', () => {
+                document.getElementById('sim_interaction').value = 'none';
+                document.getElementById('sim_renal').value = 0;
+                document.getElementById('sim_weight').value = 70;
+                document.getElementById('sim_inr').value = 2.5;
+                document.getElementById('sim_result').innerHTML = '<p class="opacity-80">Nenhuma simulação executada.</p>';
+            });
+
+            document.getElementById('btn-export-sim').addEventListener('click', () => {
+                const content = document.getElementById('sim_result').innerText || 'Cenário vazio';
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'safedose-scenario.txt'; a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && document.getElementById('btn-calc')) {
+                if (document.querySelector('.route.active').id === 'calculator') {
+                    document.getElementById('btn-calc').click();
+                } else if (document.querySelector('.route.active').id === 'simulator') {
+                    document.getElementById('btn-simulate').click();
+                }
+            }
+            if (e.key.toLowerCase() === 'c') {
+                if (document.querySelector('.route.active').id === 'calculator') {
+                    document.getElementById('btn-clear').click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
